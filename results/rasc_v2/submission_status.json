@@ -1,0 +1,59 @@
+{
+  "account": "main",
+  "kaggle_kernel_ref": "nguyenhuuthoi/dl-btl-rasc-v2-validation-pilot",
+  "kaggle_version1_outcome": "QUEUED ~2h then KernelWorkerStatus.ERROR with zero log lines and 0.00h GPU quota used: provider-side scheduling failure, code never executed. User should check kernel page banner / idle interactive GPU sessions.",
+  "kaggle_version2_outcome": "Ran ~18s then RuntimeError 'Expected exactly one explicit RASC archive, found0': datasets_version upload made Kaggle auto-extract the zip in the mount; runner only looked for the zip file. Fixed runner to accept extracted rasc_bundle.json tree with per-file hash checks.",
+  "kaggle_version3": {
+    "submitted_local": "2026-11-15 21:56",
+    "code_dataset_version": 2,
+    "code_bundle_sha256": "5934dfd04f97046bad2407aa60150f86aad087cf63625d69691002f4a779f5bf",
+    "changes": "extracted-mount support + all v2 fixes; 512-image batch32xaccum2 benchmark; 10GPUh budget; 4h wall cap",
+    "status": "QUEUED ~50min with zero logs; superseded by v4 re-push per agreed one-hour rule"
+  },
+  "kaggle_version4": {
+    "submitted_local": "2026-11-15 23:04",
+    "code_bundle_sha256": "5934dfd04f97046bad2407aa60150f86aad087cf63625d69691002f4a779f5bf",
+    "changes": "identical code to v3; re-push only, because provider never scheduled v3",
+    "outcome": "RAN 00:13\u219201:39 queued then ~2.5min: fp16 smoke PASSED on Kaggle T4x2; benchmark 512img=21.2s (2.7x slower than Colab 7.9s \u2014 training read straight from read-only /kaggle/input mount). Forecast 8.7h sequential > 4h wall cap \u2192 runner refused per rule, exactly as designed. No pilot started; ~0.08h GPU used."
+  },
+  "kaggle_version6": {
+    "submitted_local": "2026-11-16 02:07",
+    "code_bundle_sha256": "5fd9b18e136cd3b71caa34bd69a208ae632843ec6a5eb19e2decef174a4f6795",
+    "changes": "identical protocol to v5; adds bf16 benchmark gating and outer lane-wait deadline guard (belt-and-suspenders)",
+    "concurrency_note": "Kaggle does not cancel prior versions on push: v5 AND v6 both RUNNING (02:10 quota 0.29h used, 29.71h remaining). Each pilot forecasts ~12 assigned-GPUh; both together ~24h < remaining, so both are allowed to finish. v6 is the watched version (kernels output serves latest version only).",
+    "status": "terminal ERROR at 04:45 (2.6h): lane0 crashed at 1315s \u2014 FileExistsError adoption branch read a HALF-WRITTEN manifest (json.decoder.JSONDecodeError char0); two lanes raced path.open('x')+json.dump. lane1 completed 3/3 runs (43.4min/run; full_g1_p0.5 light macroF1 0.6076 heavy 0.5851) before outer raise; Kaggle saved NO files (working tree wiped on failure) \u2014 numbers exist only in log tail. Throughput proof: image-copy fix works \u2014 2606s/run, ~3.5h/lane fits 12h wall.",
+    "fix": "create_manifest_atomically() in scripts/run_rasc_protocol.py: mkstemp + os.link exclusive create, adopt winner only after full-field equality; regression test added (5/5 protocol tests OK). Bundle v4 zip sha 1ea226abec269e9790453f555c24e69abd1cafefc5fa8658b96a1fe198e5b9a1 uploaded, dataset ready. v7 push only if v5 also fails."
+  },
+  "kaggle_version5": {
+    "submitted_local": "2026-11-16 02:01",
+    "code_bundle_sha256": "5fd9b18e136cd3b71caa34bd69a208ae632843ec6a5eb19e2decef174a4f6795",
+    "changes": "copy train/val images to working disk before training (mount I/O fix); 2-GPU parallel lanes via new --lane/--lanes in execute_manifest + race-safe manifest sharing; 3-variant benchmark (fp16 w2 / fp16 w0 / bf16 w2), fastest chosen; wall cap 4h\u219212h, budget 10\u219224 assigned-GPUh (quota 29.9h remaining; user delegated autonomous monitoring m01031)",
+    "status": "COMPLETE but verification problems: completion.json missing; selection.json missing; expected 6 pilot summaries, found 0"
+  },
+  "active_platform": "kaggle (user redirected long runs here; Colab reserved for more important work)",
+  "colab_session": "rasc-v2 STOPPED after benchmarks; ~0.55 CU spent; evidence results/rasc_v2/colab_benchmarks.json",
+  "pilot_attempt_history": [
+    {
+      "attempt": 1,
+      "failure": "python -m kaggle has no __main__ on Kaggle CLI 2.x; fixed to console script"
+    },
+    {
+      "attempt": 2,
+      "failure": "smoke asserted nonfinite grads on first fp16 backward; root cause = normal GradScaler warmup (scale 65536->4096 over 4 skipped steps, then finite)"
+    },
+    {
+      "attempt": 3,
+      "failure": "FileExistsError on stale smoke_cuda dir; runner now removes incomplete smoke/benchmark dirs"
+    },
+    {
+      "attempt": 4,
+      "failure": "smoke retry reused freed autograd graph; fixed fresh forward per retry"
+    },
+    {
+      "attempt": 5,
+      "outcome": "smoke CUDA PASSED on T4; benchmark 512img: 8.25s (b16x4w2), 7.90s (b32x2w4), est full epoch 332-347s; 6x15ep forecast 8.8h > original 8h cap; runner refused per rule"
+    }
+  ],
+  "budget_decision": "User: long runs on Kaggle, Colab has more important work. v4 measured Kaggle mount I/O 2.7x slower than Colab local disk; v5 fixes I/O, adds 2 parallel GPU lanes, raises wall cap to12h and budget to24 assigned-GPUh (forecast ~11-17h; quota 29.9h remaining). User delegated full autonomous monitoring 2026-11-15 22:45.",
+  "user_informed_no_training_results": true
+}

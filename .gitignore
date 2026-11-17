@@ -1,0 +1,20 @@
+# Data (re-download via scripts/prepare_external_data.py + Kaggle dataset; images are CC-BY-NC, not redistributed here)
+data/isic2019_256/train-image/
+data/**/*.jpg
+data/**/*.png
+
+# Environments & caches
+.venv-rasc/
+__pycache__/
+*.pyc
+.tmp/
+.omp/
+
+# Derived / upload artifacts
+infra/kaggle_datasets/*/rasc_v2_code.zip
+
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.ipynb_checkpoints/

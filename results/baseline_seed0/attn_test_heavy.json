@@ -1,0 +1,56 @@
+[
+  {
+    "tag": "correct",
+    "image": "ISIC_0034878",
+    "true": "NV",
+    "pred_clean": "NV",
+    "conf_clean": 0.9999912977218628,
+    "pred_dirty": "NV",
+    "conf_dirty": 0.9716614484786987
+  },
+  {
+    "tag": "correct",
+    "image": "ISIC_0034739",
+    "true": "VASC",
+    "pred_clean": "VASC",
+    "conf_clean": 0.9999891519546509,
+    "pred_dirty": "VASC",
+    "conf_dirty": 0.9862144589424133
+  },
+  {
+    "tag": "correct",
+    "image": "ISIC_0035022",
+    "true": "NV",
+    "pred_clean": "NV",
+    "conf_clean": 0.999988317489624,
+    "pred_dirty": "NV",
+    "conf_dirty": 0.9995182752609253
+  },
+  {
+    "tag": "wrong",
+    "image": "ISIC_0056070",
+    "true": "NV",
+    "pred_clean": "BCC",
+    "conf_clean": 0.9991764426231384,
+    "pred_dirty": "BCC",
+    "conf_dirty": 0.9921538233757019
+  },
+  {
+    "tag": "wrong",
+    "image": "ISIC_0067787",
+    "true": "AK",
+    "pred_clean": "BCC",
+    "conf_clean": 0.9986574649810791,
+    "pred_dirty": "BCC",
+    "conf_dirty": 0.9990018010139465
+  },
+  {
+    "tag": "wrong",
+    "image": "ISIC_0059151",
+    "true": "AK",
+    "pred_clean": "BCC",
+    "conf_clean": 0.9987101554870605,
+    "pred_dirty": "BCC",
+    "conf_dirty": 0.9991427659988403
+  }
+]

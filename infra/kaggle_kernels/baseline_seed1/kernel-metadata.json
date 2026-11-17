@@ -1,0 +1,14 @@
+{
+  "id": "nguyenhuuthoi/dl-btl-baseline-s1",
+  "title": "dl-btl-baseline-s1",
+  "code_file": "run.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "nischaydnk/isic-2019-jpg-256x256-resized",
+    "nguyenhuuthoi/dl-btl-code"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "id": "nguyenhuuthoi/dl-btl-rasc-v2-validation-pilot",
+  "title": "DL BTL RASC v2 validation pilot",
+  "code_file": "run.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": "true",
+  "enable_gpu": "true",
+  "enable_internet": "true",
+  "dataset_sources": [
+    "nischaydnk/isic-2019-jpg-256x256-resized",
+    "nguyenhuuthoi/dl-btl-rasc-v2-code"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}
