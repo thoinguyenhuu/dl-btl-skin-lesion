@@ -1,0 +1,14 @@
+{
+  "benchmarks": {
+    "bench_fp16_w2": 5.305277585983276,
+    "bench_fp16_w0": 8.738654136657715,
+    "bench_bf16_w2": 14.609460830688477
+  },
+  "chosen": "bench_fp16_w2",
+  "benchmark_seconds": 5.305277585983276,
+  "lanes": 2,
+  "runs_per_lane": 3,
+  "six_run_forecast_wall_seconds": 12729.455387381022,
+  "remaining_wall_seconds": 41318.0605446,
+  "forecast_gpu_hours": 7.071919659656123
+}

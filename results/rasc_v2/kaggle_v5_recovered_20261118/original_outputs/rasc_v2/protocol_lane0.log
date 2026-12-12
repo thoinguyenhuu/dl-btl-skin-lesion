@@ -1,0 +1,190 @@
+6 validation-only runs; manifest /kaggle/working/rasc_v2/pilot_manifest.json; execute=True
+RUN ["/usr/bin/python3", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/src/train.py", "--run_name", "pilot_aug_la_g0_p0_s0", "--out", "/kaggle/working/rasc_v2/runs", "--data", "/kaggle/working/isic256_local", "--split", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/data/split.csv", "--epochs", "15", "--seed", "0", "--tau", ".5", "--lam", "0.0", "--patch_weight", "0.0", "--art_prob", "1", "--art_sev", "mixed", "--two_view", "--batch", "32", "--accumulate", "2", "--val_batch", "64", "--workers", "2", "--lr", ".001", "--lora_r", "8", "--lora_alpha", "16", "--fp16"]
+[pilot_aug_la_g0_p0_s0] train=21531 val=3800 device=cuda
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+trainable params: 150,536 || all params: 21,782,416 || trainable%: 0.6911
+ep 00 | loss 2.1090 | clean val F1 0.472999 | 221.6s
+ep 01 | loss 1.5041 | clean val F1 0.564040 | 220.0s
+ep 02 | loss 1.2938 | clean val F1 0.532492 | 222.1s
+ep 03 | loss 1.1812 | clean val F1 0.564866 | 214.8s
+ep 04 | loss 1.0652 | clean val F1 0.580508 | 214.7s
+ep 05 | loss 0.9712 | clean val F1 0.588568 | 219.1s
+ep 06 | loss 0.8729 | clean val F1 0.600246 | 220.0s
+ep 07 | loss 0.7676 | clean val F1 0.589847 | 220.2s
+ep 08 | loss 0.6793 | clean val F1 0.610042 | 220.4s
+ep 09 | loss 0.5661 | clean val F1 0.597203 | 225.1s
+ep 10 | loss 0.4803 | clean val F1 0.594283 | 222.7s
+ep 11 | loss 0.4084 | clean val F1 0.627196 | 223.1s
+ep 12 | loss 0.3525 | clean val F1 0.606053 | 221.9s
+ep 13 | loss 0.3277 | clean val F1 0.610471 | 224.4s
+ep 14 | loss 0.3085 | clean val F1 0.608355 | 224.3s
+{"completed": true, "epochs_completed": 15, "best_epoch": 11, "best_f1": 0.6271959932548263, "elapsed_seconds": 3314.885392665863, "optimizer_updates": 5052, "peak_vram_bytes": 2307164160}
+RUN ["/usr/bin/python3", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/src/eval_ckpt.py", "--ckpt", "/kaggle/working/rasc_v2/runs/pilot_aug_la_g0_p0_s0/best.pt", "--data", "/kaggle/working/isic256_local", "--split", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/data/split.csv", "--fold", "val", "--severities", "light", "heavy", "--art_seed", "42", "--batch", "64", "--workers", "2", "--out_dir", "/kaggle/working/rasc_v2/runs/pilot_aug_la_g0_p0_s0", "--fp16"]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+=== VAL [light] ===
+So anh danh gia: 3800 (fold=val, sev=light)
+metric                value
+macro-F1              0.6050
+recall MEL            0.6562
+balanced accuracy     0.6225
+ECE (15 bins)         0.1239
+mean AUROC            0.9387
+Theo lop (AUROC / recall / F1):
+  MEL   AUC=0.8923  rec=0.6562  F1=0.6443
+  NV    AUC=0.9448  rec=0.8471  F1=0.8665
+  BCC   AUC=0.9668  rec=0.7447  F1=0.7527
+  AK    AUC=0.9139  rec=0.3933  F1=0.3933
+  BKL   AUC=0.9095  rec=0.6254  F1=0.5685
+  DF    AUC=0.9599  rec=0.4762  F1=0.4211
+  VASC  AUC=0.9864  rec=0.8000  F1=0.7273
+  SCC   AUC=0.9360  rec=0.4370  F1=0.4664
+
+=== VAL [heavy] ===
+So anh danh gia: 3800 (fold=val, sev=heavy)
+metric                value
+macro-F1              0.5622
+recall MEL            0.6414
+balanced accuracy     0.5901
+ECE (15 bins)         0.1312
+mean AUROC            0.9269
+Theo lop (AUROC / recall / F1):
+  MEL   AUC=0.8815  rec=0.6414  F1=0.6343
+  NV    AUC=0.9370  rec=0.8325  F1=0.8539
+  BCC   AUC=0.9570  rec=0.7140  F1=0.7168
+  AK    AUC=0.9000  rec=0.3600  F1=0.3600
+  BKL   AUC=0.8911  rec=0.5831  F1=0.5349
+  DF    AUC=0.9374  rec=0.4286  F1=0.3462
+  VASC  AUC=0.9858  rec=0.8000  F1=0.6780
+  SCC   AUC=0.9251  rec=0.3613  F1=0.3739
+
+--- TOM TAT ---
+ light: macroF1=0.6050  recMEL=0.6562  balAcc=0.6225  ECE=0.1239  mAUC=0.9387
+ heavy: macroF1=0.5622  recMEL=0.6414  balAcc=0.5901  ECE=0.1312  mAUC=0.9269
+COMPLETED pilot_aug_la_g0_p0_s0 wall_seconds 3385.5240757640004
+RUN ["/usr/bin/python3", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/src/train.py", "--run_name", "pilot_full_g0.5_p0.1_s0", "--out", "/kaggle/working/rasc_v2/runs", "--data", "/kaggle/working/isic256_local", "--split", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/data/split.csv", "--epochs", "15", "--seed", "0", "--tau", ".5", "--lam", "0.5", "--patch_weight", "0.1", "--art_prob", "1", "--art_sev", "mixed", "--two_view", "--batch", "32", "--accumulate", "2", "--val_batch", "64", "--workers", "2", "--lr", ".001", "--lora_r", "8", "--lora_alpha", "16", "--reliable", "--fp16"]
+[pilot_full_g0.5_p0.1_s0] train=21531 val=3800 device=cuda
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+trainable params: 150,536 || all params: 21,782,416 || trainable%: 0.6911
+ep 00 | loss 2.1254 | clean val F1 0.473850 | 239.1s
+ep 01 | loss 1.5270 | clean val F1 0.569608 | 248.2s
+ep 02 | loss 1.3125 | clean val F1 0.562762 | 250.8s
+ep 03 | loss 1.2055 | clean val F1 0.568192 | 248.9s
+ep 04 | loss 1.0968 | clean val F1 0.564604 | 247.5s
+ep 05 | loss 0.9946 | clean val F1 0.580885 | 242.1s
+ep 06 | loss 0.9061 | clean val F1 0.596565 | 243.8s
+ep 07 | loss 0.8043 | clean val F1 0.601402 | 242.5s
+ep 08 | loss 0.7091 | clean val F1 0.617473 | 241.0s
+ep 09 | loss 0.6096 | clean val F1 0.624750 | 241.8s
+ep 10 | loss 0.5270 | clean val F1 0.611789 | 242.1s
+ep 11 | loss 0.4466 | clean val F1 0.612520 | 245.1s
+ep 12 | loss 0.3918 | clean val F1 0.621393 | 244.0s
+ep 13 | loss 0.3730 | clean val F1 0.609718 | 242.0s
+ep 14 | loss 0.3534 | clean val F1 0.611315 | 237.2s
+{"completed": true, "epochs_completed": 15, "best_epoch": 9, "best_f1": 0.6247502206208694, "elapsed_seconds": 3656.6816959381104, "optimizer_updates": 5051, "peak_vram_bytes": 2338748416}
+RUN ["/usr/bin/python3", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/src/eval_ckpt.py", "--ckpt", "/kaggle/working/rasc_v2/runs/pilot_full_g0.5_p0.1_s0/best.pt", "--data", "/kaggle/working/isic256_local", "--split", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/data/split.csv", "--fold", "val", "--severities", "light", "heavy", "--art_seed", "42", "--batch", "64", "--workers", "2", "--out_dir", "/kaggle/working/rasc_v2/runs/pilot_full_g0.5_p0.1_s0", "--fp16"]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+=== VAL [light] ===
+So anh danh gia: 3800 (fold=val, sev=light)
+metric                value
+macro-F1              0.6208
+recall MEL            0.6518
+balanced accuracy     0.6281
+ECE (15 bins)         0.1007
+mean AUROC            0.9390
+Theo lop (AUROC / recall / F1):
+  MEL   AUC=0.8939  rec=0.6518  F1=0.6460
+  NV    AUC=0.9448  rec=0.8753  F1=0.8769
+  BCC   AUC=0.9675  rec=0.7140  F1=0.7359
+  AK    AUC=0.9220  rec=0.4267  F1=0.3963
+  BKL   AUC=0.9198  rec=0.6310  F1=0.6079
+  DF    AUC=0.9535  rec=0.5476  F1=0.5610
+  VASC  AUC=0.9815  rec=0.8000  F1=0.7143
+  SCC   AUC=0.9295  rec=0.3782  F1=0.4286
+
+=== VAL [heavy] ===
+So anh danh gia: 3800 (fold=val, sev=heavy)
+metric                value
+macro-F1              0.5680
+recall MEL            0.6161
+balanced accuracy     0.5798
+ECE (15 bins)         0.1092
+mean AUROC            0.9269
+Theo lop (AUROC / recall / F1):
+  MEL   AUC=0.8806  rec=0.6161  F1=0.6273
+  NV    AUC=0.9372  rec=0.8680  F1=0.8668
+  BCC   AUC=0.9579  rec=0.6737  F1=0.7020
+  AK    AUC=0.9142  rec=0.3933  F1=0.3565
+  BKL   AUC=0.9008  rec=0.6056  F1=0.5548
+  DF    AUC=0.9291  rec=0.4048  F1=0.4250
+  VASC  AUC=0.9808  rec=0.8000  F1=0.6780
+  SCC   AUC=0.9141  rec=0.2773  F1=0.3333
+
+--- TOM TAT ---
+ light: macroF1=0.6208  recMEL=0.6518  balAcc=0.6281  ECE=0.1007  mAUC=0.9390
+ heavy: macroF1=0.5680  recMEL=0.6161  balAcc=0.5798  ECE=0.1092  mAUC=0.9269
+COMPLETED pilot_full_g0.5_p0.1_s0 wall_seconds 3726.5059945830008
+RUN ["/usr/bin/python3", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/src/train.py", "--run_name", "pilot_full_g1_p0.1_s0", "--out", "/kaggle/working/rasc_v2/runs", "--data", "/kaggle/working/isic256_local", "--split", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/data/split.csv", "--epochs", "15", "--seed", "0", "--tau", ".5", "--lam", "1.0", "--patch_weight", "0.1", "--art_prob", "1", "--art_sev", "mixed", "--two_view", "--batch", "32", "--accumulate", "2", "--val_batch", "64", "--workers", "2", "--lr", ".001", "--lora_r", "8", "--lora_alpha", "16", "--reliable", "--fp16"]
+[pilot_full_g1_p0.1_s0] train=21531 val=3800 device=cuda
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+trainable params: 150,536 || all params: 21,782,416 || trainable%: 0.6911
+ep 00 | loss 2.1328 | clean val F1 0.478382 | 241.4s
+ep 01 | loss 1.5373 | clean val F1 0.569340 | 238.5s
+ep 02 | loss 1.3331 | clean val F1 0.559961 | 235.9s
+ep 03 | loss 1.2157 | clean val F1 0.563245 | 233.2s
+ep 04 | loss 1.1176 | clean val F1 0.574526 | 237.0s
+ep 05 | loss 1.0253 | clean val F1 0.594153 | 236.2s
+ep 06 | loss 0.9396 | clean val F1 0.604079 | 236.0s
+ep 07 | loss 0.8285 | clean val F1 0.599287 | 238.2s
+ep 08 | loss 0.7465 | clean val F1 0.588456 | 237.6s
+ep 09 | loss 0.6376 | clean val F1 0.609061 | 233.0s
+ep 10 | loss 0.5612 | clean val F1 0.579566 | 233.9s
+ep 11 | loss 0.4854 | clean val F1 0.594523 | 234.4s
+ep 12 | loss 0.4304 | clean val F1 0.596376 | 232.6s
+ep 13 | loss 0.4018 | clean val F1 0.585084 | 235.3s
+ep 14 | loss 0.3870 | clean val F1 0.591980 | 235.6s
+{"completed": true, "epochs_completed": 15, "best_epoch": 9, "best_f1": 0.6090614756191656, "elapsed_seconds": 3539.545125722885, "optimizer_updates": 5052, "peak_vram_bytes": 2338748416}
+RUN ["/usr/bin/python3", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/src/eval_ckpt.py", "--ckpt", "/kaggle/working/rasc_v2/runs/pilot_full_g1_p0.1_s0/best.pt", "--data", "/kaggle/working/isic256_local", "--split", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/data/split.csv", "--fold", "val", "--severities", "light", "heavy", "--art_seed", "42", "--batch", "64", "--workers", "2", "--out_dir", "/kaggle/working/rasc_v2/runs/pilot_full_g1_p0.1_s0", "--fp16"]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+=== VAL [light] ===
+So anh danh gia: 3800 (fold=val, sev=light)
+metric                value
+macro-F1              0.6015
+recall MEL            0.6250
+balanced accuracy     0.6280
+ECE (15 bins)         0.1092
+mean AUROC            0.9415
+Theo lop (AUROC / recall / F1):
+  MEL   AUC=0.8923  rec=0.6250  F1=0.6512
+  NV    AUC=0.9433  rec=0.8486  F1=0.8644
+  BCC   AUC=0.9651  rec=0.6910  F1=0.7143
+  AK    AUC=0.9143  rec=0.4333  F1=0.3812
+  BKL   AUC=0.9126  rec=0.6507  F1=0.5641
+  DF    AUC=0.9811  rec=0.5238  F1=0.4356
+  VASC  AUC=0.9919  rec=0.8400  F1=0.7636
+  SCC   AUC=0.9316  rec=0.4118  F1=0.4375
+
+=== VAL [heavy] ===
+So anh danh gia: 3800 (fold=val, sev=heavy)
+metric                value
+macro-F1              0.5622
+recall MEL            0.6057
+balanced accuracy     0.5914
+ECE (15 bins)         0.1151
+mean AUROC            0.9325
+Theo lop (AUROC / recall / F1):
+  MEL   AUC=0.8801  rec=0.6057  F1=0.6330
+  NV    AUC=0.9349  rec=0.8377  F1=0.8544
+  BCC   AUC=0.9534  rec=0.6564  F1=0.6792
+  AK    AUC=0.9104  rec=0.4867  F1=0.4090
+  BKL   AUC=0.8981  rec=0.6113  F1=0.5418
+  DF    AUC=0.9699  rec=0.4524  F1=0.3486
+  VASC  AUC=0.9939  rec=0.7200  F1=0.6545
+  SCC   AUC=0.9195  rec=0.3613  F1=0.3772
+
+--- TOM TAT ---
+ light: macroF1=0.6015  recMEL=0.6250  balAcc=0.6280  ECE=0.1092  mAUC=0.9415
+ heavy: macroF1=0.5622  recMEL=0.6057  balAcc=0.5914  ECE=0.1151  mAUC=0.9325
+COMPLETED pilot_full_g1_p0.1_s0 wall_seconds 3610.7359267229986

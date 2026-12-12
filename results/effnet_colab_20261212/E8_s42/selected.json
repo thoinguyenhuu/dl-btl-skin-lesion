@@ -1,0 +1,21 @@
+{
+  "epoch": 19,
+  "lr": 5.4386401537696536e-05,
+  "strength": 0.25,
+  "loss": 0.0416361540555954,
+  "supervised": 0.034274499863386154,
+  "weighted_js": 0.0294465571641922,
+  "clean": 0.6327429271325924,
+  "artifact": 0.6223743802408648,
+  "score": 0.6275586536867286,
+  "flip_rate": 0.043219666931007136,
+  "seconds": 214.7914245970005,
+  "weight_MEL": 1.0,
+  "weight_NV": 1.0,
+  "weight_BCC": 1.0,
+  "weight_AK": 1.0,
+  "weight_BKL": 1.0,
+  "weight_DF": 1.0,
+  "weight_VASC": 1.0,
+  "weight_SCC": 1.0
+}

@@ -1,0 +1,50 @@
+{
+  "account": "main",
+  "kernel_ref": "nguyenhuuthoi/dl-btl-rasc-v2-frozen-three-seed-validation",
+  "url": "https://www.kaggle.com/code/nguyenhuuthoi/dl-btl-rasc-v2-frozen-three-seed-validation",
+  "version": 1,
+  "status": "COMPLETE",
+  "recorded_at": "2026-11-17T17:58:49.528670+00:00",
+  "dataset_ref": "nguyenhuuthoi/dl-btl-rasc-v2-frozen-code",
+  "dataset_zip_sha256": "1b39af56609c5ba28ee6c4011d4e664d9fc6783feb7189c65efb722ef8d5ffeb",
+  "runner_sha256": "3214511f6bc90009cc1894bee67e88a9fc9c2d9ab65e5cd0ed88eb880219b369",
+  "selection_sha256": "29f3fe23559ad3a09eb6f073301044e473e6b538ca04970e6def0930bb126a69",
+  "accelerator": "NvidiaTeslaT4",
+  "assigned_gpus": 2,
+  "gpu_hour_cap": 20,
+  "platform_wall_cap_seconds": 43200,
+  "epochs_per_run": 15,
+  "methods": [
+    "aug_la",
+    "uniform",
+    "reliable",
+    "full"
+  ],
+  "training_seeds": [
+    0,
+    1,
+    2
+  ],
+  "renderer_seeds": [
+    42,
+    43,
+    44
+  ],
+  "fold": "val",
+  "quota_before_submission": {
+    "remaining_gpu_hours": 23.91,
+    "refresh_at": "2026-11-21T00:00:00+00:00"
+  },
+  "watcher": "infra/kaggle_kernels/rasc_v2_frozen/watch.py",
+  "verification": "Packaging regression checks 2/2 passed; runner compiled; dry-run asserted 12 val-only runs and fixed factors; exact submitted version status QUEUED.",
+  "completion": {
+    "completed": true,
+    "stage": "frozen",
+    "runs_completed": 12,
+    "wall_seconds": 24585.925351406,
+    "conservative_gpu_hours": 13.658847418327223
+  },
+  "result_summary_directory": "results/rasc_v2/kaggle_frozen_v1_summary/rasc_v2_frozen",
+  "download_directory": "results/rasc_v2/kaggle_frozen_v1/nguyenhuuthoi_dl-btl-rasc-v2-frozen-three-seed-validation_1_output/rasc_v2_frozen",
+  "result_scope": "Validation only: four methods, three training seeds and three renderer seeds. Do not interpret development results as untouched test evidence."
+}

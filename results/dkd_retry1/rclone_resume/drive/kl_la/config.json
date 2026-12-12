@@ -1,0 +1,98 @@
+{
+  "schema": "rasc-v2",
+  "args": {
+    "seed": 0,
+    "epochs": 15,
+    "batch": 16,
+    "lr": 0.001,
+    "wd": 0.01,
+    "run_name": "kl_la",
+    "data": "/content/dkd_images/train-image/image",
+    "split": "/content/dkd_code/data/split.csv",
+    "out": "/content/drive/MyDrive/dl-btl-skin-lesion/dkd_pilot_20261206_retry1",
+    "reliable": false,
+    "patch_weight": 0.0,
+    "accumulate": 4,
+    "val_batch": 64,
+    "tau": 0.5,
+    "lam": 1.0,
+    "consistency": "kl",
+    "dkd_alpha": 1.0,
+    "dkd_beta": 1.0,
+    "dkd_temperature": 1.0,
+    "weighted_ce": false,
+    "weight_pow": 0.5,
+    "focal_gamma": 0.0,
+    "art_prob": 1.0,
+    "art_sev": "mixed",
+    "art_types": null,
+    "two_view": true,
+    "lora_r": 8,
+    "lora_alpha": 16,
+    "lora_targets": [
+      "qkv"
+    ],
+    "bf16": false,
+    "fp16": true,
+    "workers": 2,
+    "no_pretrained": false,
+    "max_steps": 0
+  },
+  "classes": [
+    "MEL",
+    "NV",
+    "BCC",
+    "AK",
+    "BKL",
+    "DF",
+    "VASC",
+    "SCC"
+  ],
+  "train_counts": {
+    "NV": 10959,
+    "AK": 717,
+    "MEL": 3850,
+    "BCC": 2802,
+    "DF": 197,
+    "BKL": 2269,
+    "SCC": 509,
+    "VASC": 228
+  },
+  "split_sha256": "c0536baafd4e715375937e6cbe6ab1b4450ec7124019371f2d7a9ccedc388286",
+  "source_sha256": {
+    "consistency.py": "2b026962000f9eda6c6e898e096d038f767be1d8141ca62e57d1a2b5721c7989",
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "eval_ckpt.py": "d164d8215e7907b688920f1d89e77dc603166c9a83faea0a001e52e1fd9f8cbd",
+    "train.py": "ec4711b8053d79271c3a29bcc548d927fc26d8b5aebd50959d0c42894b7a4136",
+    "evaluate.py": "14694e91b7c305ac87dd43a5818c361ecf6ee4ea8c53b68054edf2dbf578e1b8",
+    "analyze_attention.py": "5cfca043ee319e49b855b77e1fab945e58129132a2c939d9b0ef1dceb7748213",
+    "artifacts.py": "0724c215747efea58e1d541ac96df8f2020778ecc230d3033a0fa12bc12b8165"
+  },
+  "preprocessing": {
+    "resize": 256,
+    "crop": 224,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "model": "vit_small_patch14_dinov2.lvd142m",
+  "pretrained": true,
+  "env": {
+    "python": "3.13.16 (main, Oct  1 2026, 15:40:24) [GCC 13.3.0]",
+    "gpu": "NVIDIA L4",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "timm": "1.0.31",
+    "peft": "0.22.0",
+    "numpy": "2.4.6",
+    "Pillow": "11.3.0",
+    "scikit-learn": "1.6.1"
+  }
+}

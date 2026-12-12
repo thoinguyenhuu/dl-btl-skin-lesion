@@ -1,4 +1,5 @@
 """True-label-reliable KL and renderer-visibility-weighted patch consistency."""
+import math
 import torch
 import torch.nn.functional as F
 from torch import Tensor
@@ -44,3 +45,35 @@ def compute_consistency(clean_logits: Tensor, dirty_logits: Tensor, labels: Tens
         diagnostics = {'patch_per_image': weighted_patch.detach(),
                        'visible_fraction': visibility.mean(1)}
     return {'global_kl': global_kl, 'patch_cosine': patch_loss, 'reliability': reliability, **diagnostics}
+
+
+def compute_decoupled_consistency(clean_logits: Tensor, dirty_logits: Tensor, labels: Tensor, *,
+                                  alpha: float = 1., beta: float = 1.,
+                                  temperature: float = 1.) -> dict[str, Tensor]:
+    """DKD (Zhao et al., CVPR 2022), adapted to detached same-network views.
+
+    CE/logit adjustment stays outside this function. Binary target/rest and
+    conditional non-target distributions are computed in log space to avoid
+    log(1-p_target) cancellation under saturated fp16 predictions.
+    """
+    if (clean_logits.ndim != 2 or dirty_logits.shape != clean_logits.shape or
+            clean_logits.shape[0] == 0 or clean_logits.shape[1] < 2 or
+            labels.shape != clean_logits.shape[:1]):
+        raise ValueError("Expected nonempty matching B,C logits and B labels, C >= 2")
+    if (not all(math.isfinite(v) for v in (alpha, beta, temperature)) or
+            min(alpha, beta) < 0 or temperature <= 0):
+        raise ValueError("DKD weights must be finite/nonnegative; temperature finite/positive")
+    teacher = clean_logits.detach().float() / temperature
+    student = dirty_logits.float() / temperature
+    target = F.one_hot(labels, teacher.shape[1]).bool()
+    other_t = teacher.masked_select(~target).reshape(len(labels), -1)
+    other_s = student.masked_select(~target).reshape(len(labels), -1)
+    binary_t = torch.stack((teacher.gather(1, labels[:, None]).squeeze(1),
+                            other_t.logsumexp(1)), 1).log_softmax(1)
+    binary_s = torch.stack((student.gather(1, labels[:, None]).squeeze(1),
+                            other_s.logsumexp(1)), 1).log_softmax(1)
+    target_kl = F.kl_div(binary_s, binary_t, reduction="batchmean", log_target=True) * temperature**2
+    other_kl = F.kl_div(other_s.log_softmax(1), other_t.log_softmax(1),
+                        reduction="batchmean", log_target=True) * temperature**2
+    return {"loss": alpha * target_kl + beta * other_kl,
+            "target_kl": target_kl, "non_target_kl": other_kl}

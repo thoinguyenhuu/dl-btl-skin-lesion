@@ -14,6 +14,38 @@ __pycache__/
 infra/kaggle_datasets/*/rasc_v2_code.zip
 
 
+# Local AI-agent notes (not part of the submission)
+CLAUDE.md
+AGENTS.md
+.claude/
+docs/superpowers/
+
+# Stray downloads
+HK252_NMLT_BTL*.pdf
+
+# Archives: duplicates of extracted folders or upload bundles
+*.zip
+
+# ISIC images are CC-BY-NC and must never be redistributed, wherever they land
+*.jpg
+*.jpeg
+results/**/isic256_local/
+
+# Run debris
+*.lock
+results/rasc_v2/**/bench_*/
+results/rasc_v2/**/smoke_cuda/
+
+# DKD pilot (incomplete, exploratory): keep only configs, summaries and metrics
+results/dkd_pilot_20261206/
+results/dkd_retry1/**
+!results/dkd_retry1/**/
+!results/dkd_retry1/rclone_resume/drive/metrics.json
+!results/dkd_retry1/rclone_resume/drive/forecast.json
+!results/dkd_retry1/rclone_resume/drive/*/config.json
+!results/dkd_retry1/rclone_resume/drive/*/summary.json
+!results/dkd_retry1/rclone_resume/drive/*/log.csv
+
 # OS / editor
 Thumbs.db
 Desktop.ini

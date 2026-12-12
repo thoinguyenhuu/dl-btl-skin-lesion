@@ -1,0 +1,2 @@
+epoch,train_loss,train_ce,train_dkd,train_patch,val_loss,val_macro_f1,val_bal_acc,val_recall_mel,lr,epoch_time_s,optimizer_updates,visibility,reliability_MEL,reliability_NV,reliability_BCC,reliability_AK,reliability_BKL,reliability_DF,reliability_VASC,reliability_SCC,patch_impact_low,patch_impact_medium,patch_impact_high
+0,4.269040323793888,4.18145814538002,0.08758215350098908,0.0,1.857683777809143,0.2583333333333333,0.3125,0.5,4.684991909724905e-05,4.56933069229126,8,,,,,,,,,,,,

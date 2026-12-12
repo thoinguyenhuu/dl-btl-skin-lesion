@@ -1,8 +1,7 @@
-"""Private seed0 pilot, two GPU lanes; hard wall cap12h, budget24 assigned-GPU hours.
+"""Private validation-only pilot/frozen runner, with two independent GPU lanes.
 
-Budget raised again 2026-11-16 after v4 measured Kaggle T4x2 throughput 21.2s/512
-(vs 7.9s on Colab T4): the runner now benchmarks three variants and refuses unless
-the fastest fits both wall and GPU-hour caps.
+The bundle selects the stage. Frozen runs retain the approved loss configuration,
+use fixed fp16 execution and a 20 assigned-GPU-hour cap.
 """
 import csv
 import hashlib
@@ -20,10 +19,11 @@ import zipfile
 START = time.monotonic()
 WORK = Path('/kaggle/working')
 INPUT = Path('/kaggle/input')
-EXPECTED_DATASET = 'nguyenhuuthoi/dl-btl-rasc-v2-code'
+DATASET_IDS = {'pilot':'nguyenhuuthoi/dl-btl-rasc-v2-code',
+               'frozen':'nguyenhuuthoi/dl-btl-rasc-v2-frozen-code'}
 IMAGE_DATASET = 'isic-2019-jpg-256x256-resized'
 WALL_CAP_SECONDS = 12*3600
-BUDGET_GPU_HOURS = 24
+GPU_HOUR_CAPS = {'pilot':24, 'frozen':20}
 CONTENTION = 1.6  # two training lanes sharing4 vCPUs; forecast margin, verified live
 
 
@@ -40,7 +40,6 @@ def main():
     if not 1 <= devices <= 2:
         raise RuntimeError(f'Expected1-2CUDA GPUs, got{devices}')
     lanes = devices
-    deadline = START + min(WALL_CAP_SECONDS,BUDGET_GPU_HOURS*3600/devices) - 120
     archives = list(INPUT.rglob('rasc_v2_code.zip'))
     extracted = list(INPUT.rglob('rasc_bundle.json'))
     if len(archives) == 1:
@@ -60,8 +59,11 @@ def main():
     else:
         raise RuntimeError(f'Expected one RASC archive or extracted bundle, found {len(archives)}/{len(extracted)}')
     bundle = json.loads((code/'rasc_bundle.json').read_text())
-    if bundle['schema'] != 'rasc-v2' or bundle['dataset_id'] != EXPECTED_DATASET:
-        raise ValueError('Wrong code dataset')
+    stage = bundle.get('stage', 'pilot')
+    if bundle['schema'] != 'rasc-v2' or bundle['dataset_id'] != DATASET_IDS.get(stage):
+        raise ValueError('Wrong code dataset or experiment stage')
+    budget_gpu_hours = GPU_HOUR_CAPS[stage]
+    deadline = START + min(WALL_CAP_SECONDS,budget_gpu_hours*3600/devices) - 120
     for name,expected in bundle['files'].items():
         if hashlib.sha256((code/name).read_bytes()).hexdigest() != expected:
             raise ValueError('Bundle hash mismatch: '+name)
@@ -87,12 +89,13 @@ def main():
     if importlib.util.find_spec('torchao') and tuple(map(int,importlib.metadata.version('torchao').split('+')[0].split('.')[:2])) < (0,16):
         run([sys.executable,'-m','pip','uninstall','-y','torchao'],deadline)
     run([sys.executable,'-m','pip','install','--quiet','timm==1.0.31','peft==0.21.2'],deadline)
-    output = WORK/'rasc_v2'
+    output = WORK/('rasc_v2_frozen' if stage == 'frozen' else 'rasc_v2')
     output.mkdir(exist_ok=False)
     (output/'allocation.json').write_text(json.dumps({
         'assigned_gpus':devices,'gpu_names':[torch.cuda.get_device_name(i) for i in range(devices)],
-        'lanes':lanes,'contention_factor':CONTENTION,
-        'budget_gpu_hours':BUDGET_GPU_HOURS,'hard_wall_cap_seconds':WALL_CAP_SECONDS,
+        'lanes':lanes,'contention_factor':CONTENTION,'stage':stage,
+        'dataset_id':bundle['dataset_id'],'bundle_files':bundle['files'],
+        'budget_gpu_hours':budget_gpu_hours,'hard_wall_cap_seconds':WALL_CAP_SECONDS,
         'archive_sha256':archive_sha},indent=2))
     if not (output/'smoke_cuda/smoke.json').exists():
         run([sys.executable,str(code/'scripts/smoke_rasc.py'),'--data',str(data),'--split',str(split),
@@ -127,18 +130,30 @@ def main():
              '--patch_weight','.5','--reliable','--art_prob','1']+precision,deadline)
         summary = json.loads((output/name/'summary.json').read_text())
         bench_results[name] = summary['elapsed_seconds']
-    best_name = min(bench_results,key=bench_results.get)
+    best_name = 'bench_fp16_w2' if stage == 'frozen' else min(bench_results,key=bench_results.get)
     best_seconds = bench_results[best_name]
-    runs_per_lane = -(-6//lanes)
-    forecast_wall = runs_per_lane*(best_seconds*train_samples/512*15*1.25+60)
+    run_count = 12 if stage == 'frozen' else 6
+    runs_per_lane = -(-run_count//lanes)
+    evaluation_allowance = 300 if stage == 'frozen' else 60
+    forecast_wall = runs_per_lane*(best_seconds*train_samples/512*15*1.25+evaluation_allowance)
     forecast_gpu_hours = forecast_wall*devices/3600
     (output/'throughput_forecast.json').write_text(json.dumps({
         'benchmarks':bench_results,'chosen':best_name,'benchmark_seconds':best_seconds,
         'lanes':lanes,'runs_per_lane':runs_per_lane,
-        'six_run_forecast_wall_seconds':forecast_wall,'remaining_wall_seconds':deadline-time.monotonic(),
+        'run_count':run_count,'forecast_wall_seconds':forecast_wall,
+        'remaining_wall_seconds':deadline-time.monotonic(),
         'forecast_gpu_hours':forecast_gpu_hours},indent=2))
-    if forecast_wall > deadline-time.monotonic() or forecast_gpu_hours > BUDGET_GPU_HOURS:
-        raise RuntimeError('Forecast exceeds approved pilot cap; no15epoch pilot was started')
+    if forecast_wall > deadline-time.monotonic() or forecast_gpu_hours > budget_gpu_hours:
+        raise RuntimeError('Forecast exceeds approved stage cap; no15epoch run was started')
+    manifest_path = output/f'{stage}_manifest.json'
+    protocol = [sys.executable,str(code/'scripts/run_rasc_protocol.py'),'--stage',stage,
+                '--data',str(data),'--split',str(split),'--out',str(output/'runs'),
+                '--manifest',str(manifest_path),'--batch','32','--accumulate','2',
+                '--precision','fp16','--workers','2']
+    if stage == 'frozen':
+        protocol += ['--selection',str(code/bundle['selection_file'])]
+    # Create the complete shared manifest before either GPU lane can read it.
+    run(protocol,deadline)
     # Launch all lanes in parallel; each lane trains its own subset on its own GPU.
     processes = []
     for lane in range(lanes):
@@ -146,10 +161,8 @@ def main():
         log_path = output/f'protocol_lane{lane}.log'
         handle = open(log_path,'w')
         processes.append((subprocess.Popen(
-            [sys.executable,str(code/'scripts/run_rasc_protocol.py'),'--stage','pilot','--data',str(data),
-             '--split',str(split),'--out',str(output/'runs'),'--manifest',str(output/'pilot_manifest.json'),
-             '--batch','32','--accumulate','2','--lane',str(lane),'--lanes',str(lanes),
-             '--execute','--wall_budget_seconds',str(deadline-time.monotonic()-90)],
+            protocol+['--lane',str(lane),'--lanes',str(lanes),
+                      '--execute','--wall_budget_seconds',str(deadline-time.monotonic()-90)],
             stdout=handle,stderr=subprocess.STDOUT,env=env),handle,log_path))
     failures = []
     for index,(process,handle,log_path) in enumerate(processes):
@@ -158,7 +171,7 @@ def main():
             try:
                 code_returned = process.wait(timeout=60)
             except subprocess.TimeoutExpired:
-                if time.monotonic() > deadline + 600:
+                if time.monotonic() > deadline:
                     process.kill()
                     raise RuntimeError(f'LANE{index} exceeded hard deadline; killing')
         handle.close()
@@ -169,20 +182,28 @@ def main():
             failures.append(index)
     if failures:
         raise RuntimeError(f'Protocol lanes failed: {failures}')
-    run([sys.executable,str(code/'scripts/select_rasc.py'),'--manifest',str(output/'pilot_manifest.json'),
-         '--split',str(split),'--out',str(output/'selection.json')],deadline)
-    manifest = json.loads((output/'pilot_manifest.json').read_text())
-    selection = json.loads((output/'selection.json').read_text())
-    if selection['selected']:
-        reference = next(r for r in manifest['runs'] if r['method']=='uniform')
-        candidate = next(r for r in manifest['runs'] if r['name']==selection['selected']['name'])
-        run([sys.executable,str(code/'scripts/analyze_robustness.py'),'--reference',reference['run_dir'],
-             '--candidate',candidate['run_dir'],'--split',str(split),
-             '--metadata',str(code/'data/isic2019_256/ISIC_2019_Training_Metadata.csv'),
-             '--out',str(output/'paired_validation.json')],deadline)
-    (output/'completion.json').write_text(json.dumps({'completed':True,'wall_seconds':time.monotonic()-START,
+    if stage == 'pilot':
+        run([sys.executable,str(code/'scripts/select_rasc.py'),'--manifest',str(manifest_path),
+             '--split',str(split),'--out',str(output/'selection.json')],deadline)
+        manifest = json.loads(manifest_path.read_text())
+        selection = json.loads((output/'selection.json').read_text())
+        if selection['selected']:
+            reference = next(r for r in manifest['runs'] if r['method']=='uniform')
+            candidate = next(r for r in manifest['runs'] if r['name']==selection['selected']['name'])
+            run([sys.executable,str(code/'scripts/analyze_robustness.py'),'--reference',reference['run_dir'],
+                 '--candidate',candidate['run_dir'],'--split',str(split),
+                 '--metadata',str(code/'data/isic2019_256/ISIC_2019_Training_Metadata.csv'),
+                 '--out',str(output/'paired_validation.json')],deadline)
+    else:
+        run([sys.executable,str(code/'scripts/summarize_rasc.py'),'--manifest',str(manifest_path),
+             '--split',str(split),'--out',str(output/'seed_summary.json')],deadline)
+        shutil.copyfile(code/bundle['selection_file'],output/'selection.json')
+    # This cache was created by this runner, and must not become 25k output files.
+    shutil.rmtree(local_data)
+    (output/'completion.json').write_text(json.dumps({'completed':True,'stage':stage,
+                'runs_completed':run_count,'wall_seconds':time.monotonic()-START,
                 'conservative_gpu_hours':(time.monotonic()-START)*devices/3600},indent=2))
-    print('PILOT_COMPLETE',flush=True)
+    print(stage.upper()+'_COMPLETE',flush=True)
 
 
 if __name__ == '__main__':

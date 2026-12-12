@@ -39,7 +39,7 @@ from torch.utils.data import DataLoader, Dataset
 from torchvision import transforms
 
 from artifacts import ARTIFACT_FNS, add_artifacts
-from consistency import compute_consistency
+from consistency import compute_consistency, compute_decoupled_consistency
 
 CLASSES = ["MEL", "NV", "BCC", "AK", "BKL", "DF", "VASC", "SCC"]
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
@@ -65,6 +65,10 @@ def parse_args(argv=None):
     p.add_argument("--val_batch", type=int, default=128)
     p.add_argument("--tau", type=float, default=0.0, help="logit adjustment strength (1.0 cho proposed)")
     p.add_argument("--lam", type=float, default=0.0, help="consistency KL weight (0.5..2.0)")
+    p.add_argument("--consistency", choices=["kl", "dkd"], default="kl")
+    p.add_argument("--dkd_alpha", type=float, default=1.)
+    p.add_argument("--dkd_beta", type=float, default=1.)
+    p.add_argument("--dkd_temperature", type=float, default=1.)
     p.add_argument("--weighted_ce", action="store_true", help="dung inverse-freq class weights trong CE")
     p.add_argument("--weight_pow", type=float, default=0.5, help="so mu class weight (0.5=sqrt, 1.0=full)")
     p.add_argument("--focal_gamma", type=float, default=0.0, help=">0 de dung focal loss thay CE thuong")
@@ -101,6 +105,11 @@ def parse_args(argv=None):
         p.error("choose bf16 or fp16, not both")
     if args.accumulate > 1 and args.weighted_ce:
         p.error("weighted CE uses class-weight-normalized means; use accumulate=1")
+    if (not all(math.isfinite(v) for v in (args.dkd_alpha, args.dkd_beta, args.dkd_temperature)) or
+            min(args.dkd_alpha, args.dkd_beta) < 0 or args.dkd_temperature <= 0):
+        p.error("DKD weights must be finite/nonnegative and temperature finite/positive")
+    if args.consistency == "dkd" and (args.lam <= 0 or args.reliable or args.patch_weight > 0):
+        p.error("DKD requires lam > 0 and does not combine with reliable/patch flags in this pilot")
     if Path(args.run_name).name != args.run_name or args.run_name in (".", ".."):
         p.error("run_name must be a single directory name")
     return args
@@ -298,7 +307,8 @@ def main(argv=None):
     (run_dir / "config.json").write_text(json.dumps(provenance, indent=2), encoding="utf-8")
     best_f1, best_epoch, updates = -1., -1, 0
     start_time = time.time()
-    fields = ["epoch", "train_loss", "train_ce", "train_kl", "train_patch", "val_loss",
+    consistency_field = "train_dkd" if args.consistency == "dkd" else "train_kl"
+    fields = ["epoch", "train_loss", "train_ce", consistency_field, "train_patch", "val_loss",
               "val_macro_f1", "val_bal_acc", "val_recall_mel", "lr", "epoch_time_s",
               "optimizer_updates", "visibility"] + [f"reliability_{c}" for c in CLASSES] + [
                   f"patch_impact_{level}" for level in ("low", "medium", "high")]
@@ -330,7 +340,12 @@ def main(argv=None):
                             model, xd[has_art_cpu].to(device, non_blocking=True), use_patch)
                         frac = has_art.float().mean()
                         ce_d = frac * compute_ce(logits_d.float() + log_prior, yb[has_art], ce_weight, args.focal_gamma)
-                        if args.lam > 0 or use_patch or args.reliable:
+                        if args.consistency == "dkd":
+                            terms_dkd = compute_decoupled_consistency(
+                                logits[has_art], logits_d, yb[has_art],
+                                alpha=args.dkd_alpha, beta=args.dkd_beta, temperature=args.dkd_temperature)
+                            kl = frac * terms_dkd["loss"]
+                        elif args.lam > 0 or use_patch or args.reliable:
                             mask = influence[has_art_cpu].to(device, non_blocking=True) if use_patch else None
                             terms = compute_consistency(
                                 logits[has_art], logits_d, yb[has_art], reliable=args.reliable,
@@ -380,7 +395,7 @@ def main(argv=None):
             bal_acc = balanced_accuracy_score(truth, pred)
             recall_mel = float((pred[truth == 0] == 0).mean()) if (truth == 0).any() else None
             dt = time.time() - t0
-            row = dict(zip(("train_loss", "train_ce", "train_kl", "train_patch"), totals/seen))
+            row = dict(zip(("train_loss", "train_ce", consistency_field, "train_patch"), totals/seen))
             row.update(epoch=epoch, val_loss=val_ce/len(val_rows), val_macro_f1=f1, val_bal_acc=bal_acc,
                        val_recall_mel=recall_mel, lr=sched.get_last_lr()[0], epoch_time_s=dt,
                        optimizer_updates=updates, visibility=visibility_sum/dirty_count if dirty_count else None)

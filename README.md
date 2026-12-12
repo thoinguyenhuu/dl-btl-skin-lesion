@@ -149,3 +149,60 @@ measurement: 8→10 after Colab T4, 10→24 after Kaggle mount-I/O; recorded in
 measures throughput and refuses the six-run pilot if the forecast cannot fit.
 Never treat partial runs as complete. See `report/REPORT.md` for pilot status.
 
+### Frozen three-seed stage (submitted 2026-11-18)
+
+The recovered v5 selection freezes global weight1, patch weight0.5 and tau0.5.
+The private notebook `nguyenhuuthoi/dl-btl-rasc-v2-frozen-three-seed-validation/1`
+runs four methods × training seeds0/1/2, fifteen epochs, with renderer seeds42/43/44
+on validation only. It uses T4×2, fixed fp16, batch32 × accumulation2 and a
+20 assigned-GPU-hour cap. No test/PAD tuning or automatic duplicate submissions.
+
+`results/rasc_v2/frozen_submission_20261118.json` records the actual returned
+notebook slug/version and source hashes. The shared runner is linked from
+`infra/kaggle_kernels/rasc_v2_frozen/`; MCP uploads require a materialized snapshot
+because its source-containment check deliberately rejects an outward symlink.
+
+`infra/kaggle_kernels/rasc_v2_frozen/watch.py` watches that exact recorded version
+and downloads/verifies all12 runs on completion under
+`results/rasc_v2/kaggle_frozen_v1/`. Run it with the isolated Kaggle Pool Python.
+Automatic collection needs the local watcher to remain running; cloud training
+continues independently. Cached training images are removed before successful
+export. For manual collection, use `kaggle kernels output <recorded-ref>/1
+--page-size 200 --file-pattern '^rasc_v2_frozen/' --path <new-directory>`.
+
+
+### DKD + logit adjustment pilot (2026-12-06)
+
+Experimental loss comparison, not a validated improvement or a claim of first use.
+`src/train.py --consistency dkd --lam 1 --dkd_alpha 1 --dkd_beta 1
+--dkd_temperature 1 --tau .5 --art_prob 1` replaces ordinary KL with
+target/rest binary KL plus conditional non-target KL. Targets detach; CE uses
+train-only log priors while consistency uses raw logits. Default KL is unchanged.
+This adapts [DKD (Zhao et al., CVPR 2022)](https://openaccess.thecvf.com/content/CVPR2022/html/Zhao_Decoupled_Knowledge_Distillation_CVPR_2022_paper.html),
+combined with [logit adjustment (Menon et al., ICLR 2021)](https://arxiv.org/abs/2007.07314);
+the bounded literature search found no direct match for this dermoscopic two-view
+combination, which does not establish novelty.
+
+`infra/colab/dkd_pilot.py` runs a fresh Colab T4, validation-only seed0 pilot:
+two-view CE+LA, KL+LA, DKD(beta1)+LA, DKD(beta4)+LA, DKD(beta1) without LA.
+All use the same synthetic renderer, split, initialization seed, effective batch64,
+15epochs, alpha1 and temperature1. It does not test real lesion-pair consistency.
+Checkpoint selection uses clean-val F1. Candidate selection uses mean heavy-val F1
+over renderer seeds42/43/44, requiring a gain over fresh KL+LA and at most0.01
+clean-val F1 loss. One seed is exploratory, not evidence of training-seed stability.
+The runner records hashes/configs, checks the loss and real tiny trainer first,
+refuses a forecast beyond8allocated-GPU-hours, and archives partial outputs on error.
+Colab dependencies retain its installed CUDA torch; exact versions are saved per run.
+
+Observed status: focused consistency/training/DKD tests and real trainer smoke
+passed on Colab. The T4 cost gate forecast11.94h and refused full training;
+L4 forecast7.17h and proceeded. The retained local log shows four methods
+finished training and all three renderer evaluations, followed by the start of
+`dkd_b1_no_la`. The L4 session subsequently disappeared; server session listing
+and named-session retrieval found no active runtime. No L4 metric table or
+checkpoint archive was recovered, so no DKD-versus-KL quality claim is supported.
+Only the T4 smoke archive, source bundle and orchestration logs are retained under
+`results/dkd_pilot_20261206/`. The stale supervisor was cancelled; no rerun was
+started. Future cloud execution must persist outputs after each method rather
+than relying only on a final VM-local archive.
+

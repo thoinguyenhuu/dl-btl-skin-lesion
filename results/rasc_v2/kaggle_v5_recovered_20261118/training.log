@@ -1,0 +1,204 @@
+RUN ["/usr/bin/python3", "-m", "pip", "uninstall", "-y", "torchao"]
+Found existing installation: torchao 0.10.0
+Uninstalling torchao-0.10.0:
+  Successfully uninstalled torchao-0.10.0
+RUN ["/usr/bin/python3", "-m", "pip", "install", "--quiet", "timm==1.0.31", "peft==0.21.2"]
+RUN ["/usr/bin/python3", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/scripts/smoke_rasc.py", "--data", "/kaggle/working/isic256_local", "--split", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/data/split.csv", "--out", "/kaggle/working/rasc_v2/smoke_cuda", "--fp16"]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[tiny_trainer] train=8 val=8 device=cuda
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+trainable params: 150,536 || all params: 21,782,416 || trainable%: 0.6911
+ep 00 | loss 5.4892 | clean val F1 0.000000 | 1.0s
+{"completed": true, "epochs_completed": 1, "best_epoch": 0, "best_f1": 0.0, "elapsed_seconds": 1.0579147338867188, "optimizer_updates": 0, "peak_vram_bytes": 332020224}
+{
+  "real_pretrained_model": true,
+  "device": "cuda",
+  "loss": 3.6938681602478027,
+  "global_kl": 0.006623874418437481,
+  "patch_cosine": 0.044925931841135025,
+  "lora_gradient_l1": 5012.196105957031,
+  "saved_head_gradient_l1": 2256.6051635742188,
+  "reload_max_abs_error": 0.0,
+  "backward_seconds": 4.6775126457214355,
+  "tiny_trainer_summary": {
+    "completed": true,
+    "epochs_completed": 1,
+    "best_epoch": 0,
+    "best_f1": 0.0,
+    "elapsed_seconds": 1.0579147338867188,
+    "optimizer_updates": 0,
+    "peak_vram_bytes": 332020224
+  }
+}
+RUN ["/usr/bin/python3", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/src/train.py", "--data", "/kaggle/working/isic256_local", "--split", "/kaggle/working/rasc_v2/benchmark_split.csv", "--out", "/kaggle/working/rasc_v2", "--run_name", "bench_fp16_w2", "--epochs", "1", "--batch", "32", "--accumulate", "2", "--val_batch", "32", "--workers", "2", "--tau", ".5", "--lam", "1", "--patch_weight", ".5", "--reliable", "--art_prob", "1", "--fp16"]
+[bench_fp16_w2] train=512 val=16 device=cuda
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+trainable params: 150,536 || all params: 21,782,416 || trainable%: 0.6911
+ep 00 | loss 4.2834 | clean val F1 0.258333 | 5.3s
+{"completed": true, "epochs_completed": 1, "best_epoch": 0, "best_f1": 0.2583333333333333, "elapsed_seconds": 5.305277585983276, "optimizer_updates": 7, "peak_vram_bytes": 2324068352}
+RUN ["/usr/bin/python3", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/src/train.py", "--data", "/kaggle/working/isic256_local", "--split", "/kaggle/working/rasc_v2/benchmark_split.csv", "--out", "/kaggle/working/rasc_v2", "--run_name", "bench_fp16_w0", "--epochs", "1", "--batch", "32", "--accumulate", "2", "--val_batch", "32", "--workers", "0", "--tau", ".5", "--lam", "1", "--patch_weight", ".5", "--reliable", "--art_prob", "1", "--fp16"]
+[bench_fp16_w0] train=512 val=16 device=cuda
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+trainable params: 150,536 || all params: 21,782,416 || trainable%: 0.6911
+ep 00 | loss 4.2264 | clean val F1 0.114583 | 8.7s
+{"completed": true, "epochs_completed": 1, "best_epoch": 0, "best_f1": 0.11458333333333333, "elapsed_seconds": 8.738654136657715, "optimizer_updates": 7, "peak_vram_bytes": 2324068352}
+RUN ["/usr/bin/python3", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/src/train.py", "--data", "/kaggle/working/isic256_local", "--split", "/kaggle/working/rasc_v2/benchmark_split.csv", "--out", "/kaggle/working/rasc_v2", "--run_name", "bench_bf16_w2", "--epochs", "1", "--batch", "32", "--accumulate", "2", "--val_batch", "32", "--workers", "2", "--tau", ".5", "--lam", "1", "--patch_weight", ".5", "--reliable", "--art_prob", "1", "--bf16"]
+[bench_bf16_w2] train=512 val=16 device=cuda
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+trainable params: 150,536 || all params: 21,782,416 || trainable%: 0.6911
+ep 00 | loss 4.1784 | clean val F1 0.404167 | 14.6s
+{"completed": true, "epochs_completed": 1, "best_epoch": 0, "best_f1": 0.4041666666666667, "elapsed_seconds": 14.609460830688477, "optimizer_updates": 8, "peak_vram_bytes": 3877616128}
+LANE0 exit 0; tail:
+mean AUROC            0.9325
+Theo lop (AUROC / recall / F1):
+  MEL   AUC=0.8801  rec=0.6057  F1=0.6330
+  NV    AUC=0.9349  rec=0.8377  F1=0.8544
+  BCC   AUC=0.9534  rec=0.6564  F1=0.6792
+  AK    AUC=0.9104  rec=0.4867  F1=0.4090
+  BKL   AUC=0.8981  rec=0.6113  F1=0.5418
+  DF    AUC=0.9699  rec=0.4524  F1=0.3486
+  VASC  AUC=0.9939  rec=0.7200  F1=0.6545
+  SCC   AUC=0.9195  rec=0.3613  F1=0.3772
+
+--- TOM TAT ---
+ light: macroF1=0.6015  recMEL=0.6250  balAcc=0.6280  ECE=0.1092  mAUC=0.9415
+ heavy: macroF1=0.5622  recMEL=0.6057  balAcc=0.5914  ECE=0.1151  mAUC=0.9325
+COMPLETED pilot_full_g1_p0.1_s0 wall_seconds 3610.7359267229986
+LANE1 exit 0; tail:
+mean AUROC            0.9290
+Theo lop (AUROC / recall / F1):
+  MEL   AUC=0.8791  rec=0.5610  F1=0.6105
+  NV    AUC=0.9394  rec=0.8873  F1=0.8696
+  BCC   AUC=0.9575  rec=0.7025  F1=0.7128
+  AK    AUC=0.9106  rec=0.3333  F1=0.3906
+  BKL   AUC=0.9011  rec=0.5831  F1=0.5260
+  DF    AUC=0.9363  rec=0.4524  F1=0.4222
+  VASC  AUC=0.9913  rec=0.7200  F1=0.6667
+  SCC   AUC=0.9165  rec=0.4202  F1=0.4149
+
+--- TOM TAT ---
+ light: macroF1=0.6017  recMEL=0.6161  balAcc=0.6055  ECE=0.0933  mAUC=0.9392
+ heavy: macroF1=0.5767  recMEL=0.5610  balAcc=0.5825  ECE=0.0998  mAUC=0.9290
+COMPLETED pilot_full_g1_p0.5_s0 wall_seconds 3622.674044151001
+RUN ["/usr/bin/python3", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/scripts/select_rasc.py", "--manifest", "/kaggle/working/rasc_v2/pilot_manifest.json", "--split", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/data/split.csv", "--out", "/kaggle/working/rasc_v2/selection.json"]
+{
+  "reference": {
+    "clean": 0.6152816395295743,
+    "heavy": 0.5737132178268584,
+    "name": "pilot_uniform_g1_p0_s0",
+    "global_weight": 1.0,
+    "patch_weight": 0.0
+  },
+  "selected": {
+    "clean": 0.6252018606117475,
+    "heavy": 0.5766683831078092,
+    "name": "pilot_full_g1_p0.5_s0",
+    "global_weight": 1.0,
+    "patch_weight": 0.5
+  },
+  "supported": true,
+  "reason": "heavy validation improves within clean margin",
+  "clean_margin": 0.01,
+  "candidates": [
+    {
+      "clean": 0.6247502206208694,
+      "heavy": 0.5679661723860951,
+      "name": "pilot_full_g0.5_p0.1_s0",
+      "global_weight": 0.5,
+      "patch_weight": 0.1
+    },
+    {
+      "clean": 0.6114433325805257,
+      "heavy": 0.5746492075871108,
+      "name": "pilot_full_g0.5_p0.5_s0",
+      "global_weight": 0.5,
+      "patch_weight": 0.5
+    },
+    {
+      "clean": 0.6090614756191656,
+      "heavy": 0.5622211802168761,
+      "name": "pilot_full_g1_p0.1_s0",
+      "global_weight": 1.0,
+      "patch_weight": 0.1
+    },
+    {
+      "clean": 0.6252018606117475,
+      "heavy": 0.5766683831078092,
+      "name": "pilot_full_g1_p0.5_s0",
+      "global_weight": 1.0,
+      "patch_weight": 0.5
+    }
+  ],
+  "held_out": null,
+  "manifest": "/kaggle/working/rasc_v2/pilot_manifest.json",
+  "observations": [
+    {
+      "clean": 0.6271959932548263,
+      "heavy": 0.5622280033521699,
+      "name": "pilot_aug_la_g0_p0_s0",
+      "global_weight": 0.0,
+      "patch_weight": 0.0
+    },
+    {
+      "clean": 0.6152816395295743,
+      "heavy": 0.5737132178268584,
+      "name": "pilot_uniform_g1_p0_s0",
+      "global_weight": 1.0,
+      "patch_weight": 0.0
+    },
+    {
+      "clean": 0.6247502206208694,
+      "heavy": 0.5679661723860951,
+      "name": "pilot_full_g0.5_p0.1_s0",
+      "global_weight": 0.5,
+      "patch_weight": 0.1
+    },
+    {
+      "clean": 0.6114433325805257,
+      "heavy": 0.5746492075871108,
+      "name": "pilot_full_g0.5_p0.5_s0",
+      "global_weight": 0.5,
+      "patch_weight": 0.5
+    },
+    {
+      "clean": 0.6090614756191656,
+      "heavy": 0.5622211802168761,
+      "name": "pilot_full_g1_p0.1_s0",
+      "global_weight": 1.0,
+      "patch_weight": 0.1
+    },
+    {
+      "clean": 0.6252018606117475,
+      "heavy": 0.5766683831078092,
+      "name": "pilot_full_g1_p0.5_s0",
+      "global_weight": 1.0,
+      "patch_weight": 0.5
+    }
+  ],
+  "scope": "validation development, not final generalization evidence"
+}
+RUN ["/usr/bin/python3", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/scripts/analyze_robustness.py", "--reference", "/kaggle/working/rasc_v2/runs/pilot_uniform_g1_p0_s0", "--candidate", "/kaggle/working/rasc_v2/runs/pilot_full_g1_p0.5_s0", "--split", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/data/split.csv", "--metadata", "/kaggle/input/datasets/nguyenhuuthoi/dl-btl-rasc-v2-code/rasc_v2_code/data/isic2019_256/ISIC_2019_Training_Metadata.csv", "--out", "/kaggle/working/rasc_v2/paired_validation.json"]
+{
+  "clean": {
+    "macro_f1": 0.009920221082173275,
+    "recall_mel": -0.034226190476190466,
+    "balanced_accuracy": -0.0023751596425150012
+  },
+  "heavy": {
+    "macro_f1": 0.0029551652809508555,
+    "recall_mel": -0.044642857142857095,
+    "balanced_accuracy": -0.005221275052582075
+  },
+  "light": {
+    "macro_f1": -0.0111817474184559,
+    "recall_mel": -0.04315476190476186,
+    "balanced_accuracy": -0.013402132970368297
+  }
+}
+PILOT_COMPLETE
+/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __script__.ipynb to html
+[NbConvertApp] Writing 322910 bytes to __results__.html

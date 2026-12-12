@@ -1,0 +1,9 @@
+{
+  "completed": true,
+  "epochs_completed": 15,
+  "best_epoch": 9,
+  "best_f1": 0.6247502206208694,
+  "elapsed_seconds": 3656.6816959381104,
+  "optimizer_updates": 5051,
+  "peak_vram_bytes": 2338748416
+}

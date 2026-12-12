@@ -1,0 +1,22 @@
+{
+  "kernel_ref": "nguyenhuuthoi/dl-btl-rasc-v2-frozen-three-seed-validation/1",
+  "status": "COMPLETE_OUTPUTS_VERIFIED",
+  "output_directory": "results/rasc_v2/kaggle_frozen_v1/nguyenhuuthoi_dl-btl-rasc-v2-frozen-three-seed-validation_1_output/rasc_v2_frozen",
+  "files_recovered": 285,
+  "runs_completed": 12,
+  "epochs_verified_per_run": 15,
+  "nonempty_checkpoints": 12,
+  "prediction_csvs_checked": 108,
+  "validation_image_ids_per_csv": 3800,
+  "checks": [
+    "Every run summary marks completed=true and epochs_completed=15",
+    "Every run has a nonempty checkpoint and 15-row epoch log",
+    "All 108 clean/light/heavy prediction CSVs match exactly the 3800 validation IDs without missing or duplicate rows",
+    "Original completion.json marks all 12 runs complete",
+    "Original seed_summary.json contains four methods",
+    "Original selection.json SHA256 matches the submitted frozen selection",
+    "No .kaggle-partial files remain"
+  ],
+  "retrieval_note": "The MCP request timed out after 300 seconds, but its worker continued and finished the transfer. Existing file effects were checked before recovery; no training was resubmitted. A separate compact-summary CLI retrieval succeeded.",
+  "scope": "Artifact integrity/completion and prediction ID checks, not a new training run or independent recomputation of every metric."
+}

@@ -1,0 +1,12 @@
+{
+  "assigned_gpus": 2,
+  "gpu_names": [
+    "Tesla T4",
+    "Tesla T4"
+  ],
+  "lanes": 2,
+  "contention_factor": 1.6,
+  "budget_gpu_hours": 24,
+  "hard_wall_cap_seconds": 43200,
+  "archive_sha256": null
+}

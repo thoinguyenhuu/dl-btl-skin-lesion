@@ -28,7 +28,18 @@
     "submitted_local": "2026-11-16 02:01",
     "code_bundle_sha256": "5fd9b18e136cd3b71caa34bd69a208ae632843ec6a5eb19e2decef174a4f6795",
     "changes": "copy train/val images to working disk before training (mount I/O fix); 2-GPU parallel lanes via new --lane/--lanes in execute_manifest + race-safe manifest sharing; 3-variant benchmark (fp16 w2 / fp16 w0 / bf16 w2), fastest chosen; wall cap 4h\u219212h, budget 10\u219224 assigned-GPUh (quota 29.9h remaining; user delegated autonomous monitoring m01031)",
-    "status": "COMPLETE but verification problems: completion.json missing; selection.json missing; expected 6 pilot summaries, found 0"
+    "status": "COMPLETE verified directly with version-specific kernels_status ref /5 on 2026-11-18. Original outputs recovered and verified: all 6 pilot runs completed 15 epochs, with nonempty checkpoints, 15-row epoch logs, completion.json, selection.json and paired_validation.json.",
+    "recovered_evidence": {
+      "log": "results/rasc_v2/kaggle_v5_recovered_20261118/training.log",
+      "selection_from_log": "results/rasc_v2/kaggle_v5_recovered_20261118/selection_from_log.json",
+      "selected_run": "pilot_full_g1_p0.5_s0",
+      "reference_clean_macro_f1": 0.6152816395295743,
+      "reference_heavy_macro_f1": 0.5737132178268584,
+      "selected_clean_macro_f1": 0.6252018606117475,
+      "selected_heavy_macro_f1": 0.5766683831078092,
+      "artifact_download": "Recovered 87 files under original_outputs/rasc_v2 using version-specific Kaggle CLI output, page_size=200 and file_pattern=^rasc_v2/. Earlier 180-second attempts expired while traversing cached training-image output pages at the default page size of 20.",
+      "original_outputs": "results/rasc_v2/kaggle_v5_recovered_20261118/original_outputs/rasc_v2"
+    }
   },
   "active_platform": "kaggle (user redirected long runs here; Colab reserved for more important work)",
   "colab_session": "rasc-v2 STOPPED after benchmarks; ~0.55 CU spent; evidence results/rasc_v2/colab_benchmarks.json",
